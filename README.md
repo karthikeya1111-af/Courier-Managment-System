@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Courier Management System (CMS)
 
 A full-stack, production-style **Courier Management System** built with **Spring Boot 3.2 (Java 21)**, **Spring Security 6 + JWT**, **MySQL 8**, and a **pure HTML5 + CSS3 + JavaScript (ES6)** frontend. Supports three roles — **Admin**, **Customer**, and **Delivery Agent** — with booking, live tracking, agent assignment, invoicing, and an analytics dashboard.
@@ -264,3 +265,6 @@ The frontend is built with **zero dependencies on Node.js, npm, or any JavaScrip
 - **DB connection refused**: verify MySQL is running on `localhost:3306` and credentials in `application.yml`/env vars are correct.
 - **Port already in use**: change `server.port` in `application.yml` (backend) or use a different port for the Python server: `python -m http.server 3001`.
 - **"Data truncated for column 'status'" / similar ENUM errors on an existing database**: Hibernate's `ddl-auto: update` adds new tables/columns automatically but does **not** widen existing MySQL `ENUM` columns when new enum constants are added in the Java code. If you started with an older version of this database, run the `ALTER TABLE ... MODIFY COLUMN status ENUM(...)` statements at the bottom of `database/schema.sql` once, then restart the backend. A fresh database created from this version of `schema.sql` (or via a clean `ddl-auto: update` run against an empty database) will not need this.
+=======
+# Courier-Managment-System
+>>>>>>> 43b456720b1e82985bd151cf1951199dc99f9299
