@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Courier Management System (CMS)
 
 A full-stack, production-style **Courier Management System** built with **Spring Boot 3.2 (Java 21)**, **Spring Security 6 + JWT**, **MySQL 8**, and a **pure HTML5 + CSS3 + JavaScript (ES6)** frontend. Supports three roles — **Admin**, **Customer**, and **Delivery Agent** — with booking, live tracking, agent assignment, invoicing, and an analytics dashboard.
