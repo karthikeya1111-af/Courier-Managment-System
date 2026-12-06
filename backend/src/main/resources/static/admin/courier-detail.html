@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courier Detail – CMS Admin</title>
+  <meta name="description" content="Admin: manage individual courier booking, assign agent, update status." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar"></nav>
+  <main>
+    <div class="container py-4">
+      <div id="loadingArea" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+      <div id="pageContent" class="d-none"></div>
+    </div>
+  </main>
+  <footer id="footer" class="py-3"></footer>
+
+  <!-- Modals area -->
+  <div id="modalArea"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script>
+    const user = requireAuth(['ADMIN']);
+    const params = new URLSearchParams(window.location.search);
+    const courierId = params.get('id');
+
+    if (!courierId) { window.location.href = 'couriers.html'; }
+
+    let courier = null;
+    let agents = [];
+    let saving = false;
+
+    const STATUS_OPTIONS = ['BOOKED','APPROVED','PACKED','OUT_FOR_DELIVERY','ON_HOLD','AWAITING_ADMIN_CONFIRMATION','DELIVERED','FAILED','CANCELLED'];
+
+    if (user) load();
+
+    async function load() {
+      document.getElementById('loadingArea').classList.remove('d-none');
+      document.getElementById('pageContent').classList.add('d-none');
+      try {
+        const [cRes, aRes] = await Promise.all([
+          adminService.getCourierById(courierId),
+          adminService.getAgents({ page: 0, size: 100 }),
+        ]);
+        courier = cRes.data;
+        agents = aRes.data.content;
+        document.getElementById('loadingArea').classList.add('d-none');
+        render();
+        document.getElementById('pageContent').classList.remove('d-none');
+      } catch {
+        document.getElementById('loadingArea').innerHTML = '<div class="alert alert-danger">Unable to load courier.</div>';
+      }
+    }
+
+    function render() {
+      const c = courier;
+      const isConfirmation = c.status === 'AWAITING_ADMIN_CONFIRMATION';
+
+      document.getElementById('pageContent').innerHTML = `
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+          <div class="d-flex align-items-center gap-3">
+            <a href="couriers.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            <h2 class="fw-bold mb-0">Courier #${c.trackingNumber}</h2>
+            ${statusBadge(c.status)}
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            ${isConfirmation ? `<button class="btn btn-sm btn-success" onclick="handleConfirmDelivery()"><i class="bi bi-check2-circle me-1"></i>Confirm Delivery</button>` : ''}
+            <button class="btn btn-sm btn-outline-danger" onclick="handleCancel()">Cancel Booking</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="handleDelete()"><i class="bi bi-trash me-1"></i>Delete</button>
+          </div>
+        </div>
+
+        ${isConfirmation ? `
+          <div class="alert alert-info d-flex align-items-center gap-2 mb-4">
+            <i class="bi bi-info-circle fs-5"></i>
+            <span>The final delivery person has marked this courier as delivered. The customer will only be notified once you confirm the delivery.</span>
+          </div>
+        ` : ''}
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <!-- Shipment Info -->
+            <div class="card border-0 shadow mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">Shipment Info</h5>
+                <p class="small text-muted mb-3">Tracking ID, customer account, and sender/receiver details cannot be edited by an admin.</p>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <p class="text-muted small mb-1 fw-semibold">SENDER</p>
+                    <p class="mb-0 fw-bold">${c.senderName}</p>
+                    <p class="mb-0 text-muted small">${c.pickupAddress}, ${c.pickupCity}</p>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <p class="text-muted small mb-1 fw-semibold">RECEIVER</p>
+                    <p class="mb-0 fw-bold">${c.receiverName}</p>
+                    <p class="mb-0 text-muted small">${c.deliveryAddress}, ${c.deliveryCity}</p>
+                  </div>
+                </div>
+                <hr/>
+                <div class="row g-3">
+                  <div class="col-6 col-md-3"><p class="text-muted small mb-0">Weight</p><p class="fw-semibold">${c.weightKg} kg</p></div>
+                  <div class="col-6 col-md-3"><p class="text-muted small mb-0">Product Type</p><p class="fw-semibold">${c.productType ? c.productType.replaceAll('_',' ') : '-'}</p></div>
+                  <div class="col-6 col-md-3"><p class="text-muted small mb-0">Cost</p><p class="fw-semibold">₹${c.shippingCost}</p></div>
+                  <div class="col-6 col-md-3"><p class="text-muted small mb-0">Expected Delivery</p><p class="fw-semibold">${formatDate(c.expectedDeliveryDate)}</p></div>
+                  ${c.pickupAgentName ? `
+                    <div class="col-6 col-md-3"><p class="text-muted small mb-0">Pickup Person</p><p class="fw-semibold">${c.pickupAgentName}</p></div>
+                    <div class="col-6 col-md-3"><p class="text-muted small mb-0">Final Delivery Person</p><p class="fw-semibold">${c.agentName || 'Unassigned'}</p></div>
+                  ` : `
+                    <div class="col-6 col-md-3"><p class="text-muted small mb-0">Delivery Person</p><p class="fw-semibold">${c.agentName || 'Unassigned'}</p></div>
+                  `}
+                  <div class="col-6 col-md-3"><p class="text-muted small mb-0">Payment</p><p class="fw-semibold">Cash on Delivery</p></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Edit Booking Details -->
+            <div class="card border-0 shadow">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">Edit Booking Details</h5>
+                <p class="small text-muted mb-3">Admins may only edit the expected delivery date and shipping price.</p>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Expected Delivery Date</label>
+                    <input type="date" class="form-control" id="editDate" value="${c.expectedDeliveryDate ? c.expectedDeliveryDate.split('T')[0] : ''}" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Shipping Price (₹)</label>
+                    <input type="number" step="0.01" min="0" class="form-control" id="editCost" value="${c.shippingCost ?? ''}" />
+                  </div>
+                </div>
+                <button class="btn btn-primary mt-3" onclick="handleEditSave()" id="editSaveBtn">Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <!-- Assign Agent -->
+            <div class="card border-0 shadow mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">Assign Delivery Person(s)</h5>
+                <div class="btn-group w-100 mb-3" role="group">
+                  <input type="radio" class="btn-check" id="modeSingle" name="assignMode" value="SINGLE" ${!c.pickupAgentId ? 'checked' : ''} onchange="toggleAssignMode()" />
+                  <label class="btn btn-sm btn-outline-primary" for="modeSingle">Single Delivery Person</label>
+                  <input type="radio" class="btn-check" id="modeTwo" name="assignMode" value="TWO" ${c.pickupAgentId ? 'checked' : ''} onchange="toggleAssignMode()" />
+                  <label class="btn btn-sm btn-outline-primary" for="modeTwo">Two Delivery Persons</label>
+                </div>
+
+                <div id="singleModeSection">
+                  <p class="small text-muted mb-2">One delivery person handles both pickup and final delivery.</p>
+                  <select class="form-select mb-2" id="selectedAgent">
+                    <option value="">Select delivery person...</option>
+                    ${agents.map(a => `<option value="${a.id}" ${c.agentId == a.id ? 'selected' : ''}>${a.fullName} (${a.serviceArea || 'N/A'}) — ${a.availability}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div id="twoModeSection" style="display:none">
+                  <p class="small text-muted mb-2">The pickup person collects from sender; the final delivery person delivers to receiver.</p>
+                  <label class="form-label">Pickup Delivery Person</label>
+                  <select class="form-select mb-2" id="selectedPickupAgent">
+                    <option value="">Select pickup person...</option>
+                    ${agents.map(a => `<option value="${a.id}" ${c.pickupAgentId == a.id ? 'selected' : ''}>${a.fullName} (${a.serviceArea || 'N/A'}) — ${a.availability}</option>`).join('')}
+                  </select>
+                  <label class="form-label">Final Delivery Person</label>
+                  <select class="form-select mb-2" id="selectedFinalAgent">
+                    <option value="">Select final person...</option>
+                    ${agents.map(a => `<option value="${a.id}" ${c.agentId == a.id ? 'selected' : ''}>${a.fullName} (${a.serviceArea || 'N/A'}) — ${a.availability}</option>`).join('')}
+                  </select>
+                </div>
+
+                <button class="btn btn-primary w-100" onclick="handleAssign()" id="assignBtn">Assign</button>
+              </div>
+            </div>
+
+            <!-- Update Status -->
+            <div class="card border-0 shadow">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">Update Courier Status</h5>
+                <div class="mb-3">
+                  <label class="form-label">Status</label>
+                  <select class="form-select" id="newStatus">
+                    ${STATUS_OPTIONS.map(s => `<option value="${s}" ${c.status === s ? 'selected' : ''}>${s.replaceAll('_',' ')}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Location</label>
+                  <input class="form-control" id="statusLocation" placeholder="e.g. Chennai Hub" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Remarks</label>
+                  <textarea class="form-control" rows="2" id="statusRemarks"></textarea>
+                </div>
+                <button class="btn btn-primary w-100" onclick="handleStatusUpdate()" id="statusBtn">Update Status</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Apply mode visibility
+      toggleAssignMode();
+    }
+
+    function toggleAssignMode() {
+      const mode = document.querySelector('input[name="assignMode"]:checked')?.value;
+      document.getElementById('singleModeSection').style.display = mode === 'SINGLE' ? '' : 'none';
+      document.getElementById('twoModeSection').style.display = mode === 'TWO' ? '' : 'none';
+    }
+    window.toggleAssignMode = toggleAssignMode;
+
+    async function handleAssign() {
+      const mode = document.querySelector('input[name="assignMode"]:checked')?.value;
+      const agentId = mode === 'TWO' ? document.getElementById('selectedFinalAgent').value : document.getElementById('selectedAgent').value;
+      const pickupAgentId = mode === 'TWO' ? document.getElementById('selectedPickupAgent').value : null;
+
+      if (!agentId) { toast.warn(mode === 'TWO' ? 'Please select a final delivery person' : 'Please select a delivery person'); return; }
+      if (mode === 'TWO' && !pickupAgentId) { toast.warn('Please select a pickup delivery person'); return; }
+
+      const btn = document.getElementById('assignBtn');
+      btn.disabled = true; btn.textContent = 'Assigning...';
+
+      try {
+        const payload = mode === 'TWO' ? { agentId, pickupAgentId } : { agentId };
+        await adminService.assignAgent(courierId, payload);
+        toast.success(mode === 'TWO' ? 'Pickup and final delivery persons assigned successfully' : 'Delivery person assigned successfully');
+        await load();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to assign delivery person(s)');
+        btn.disabled = false; btn.textContent = 'Assign';
+      }
+    }
+    window.handleAssign = handleAssign;
+
+    async function handleStatusUpdate() {
+      const status = document.getElementById('newStatus').value;
+      const location = document.getElementById('statusLocation').value;
+      const remarks = document.getElementById('statusRemarks').value;
+      const btn = document.getElementById('statusBtn');
+      btn.disabled = true; btn.textContent = 'Updating...';
+      try {
+        await adminService.updateStatus(courierId, { status, location, remarks });
+        toast.success('Status updated successfully');
+        await load();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to update status');
+        btn.disabled = false; btn.textContent = 'Update Status';
+      }
+    }
+    window.handleStatusUpdate = handleStatusUpdate;
+
+    async function handleEditSave() {
+      const editDate = document.getElementById('editDate').value;
+      const editCost = document.getElementById('editCost').value;
+      const btn = document.getElementById('editSaveBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const payload = {};
+        if (editDate) payload.expectedDeliveryDate = editDate;
+        if (editCost !== '') payload.shippingCost = parseFloat(editCost);
+        await adminService.editCourier(courierId, payload);
+        toast.success('Booking details updated successfully');
+        await load();
+      } catch (err) {
+        const msg = getErrorMessage(err, 'Unable to update booking details');
+        if (msg) toast.error(msg);
+        btn.disabled = false; btn.textContent = 'Save Changes';
+      }
+    }
+    window.handleEditSave = handleEditSave;
+
+    async function handleCancel() {
+      if (!confirm('Cancel this booking? This should only be used for invalid bookings.')) return;
+      try {
+        await adminService.updateStatus(courierId, { status: 'CANCELLED', remarks: 'Cancelled by admin' });
+        toast.success('Booking cancelled');
+        await load();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to cancel booking');
+      }
+    }
+    window.handleCancel = handleCancel;
+
+    async function handleDelete() {
+      if (!confirm('Delete this booking permanently? This is meant for invalid or duplicate bookings and cannot be undone.')) return;
+      try {
+        await adminService.deleteCourier(courierId);
+        toast.success('Booking deleted successfully');
+        setTimeout(() => window.history.back(), 800);
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to delete booking');
+      }
+    }
+    window.handleDelete = handleDelete;
+
+    async function handleConfirmDelivery() {
+      if (!confirm('Confirm this delivery? The customer will be notified that their courier has been delivered.')) return;
+      try {
+        await adminService.confirmDelivery(courierId);
+        toast.success('Delivery confirmed. Customer has been notified.');
+        await load();
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to confirm delivery');
+      }
+    }
+    window.handleConfirmDelivery = handleConfirmDelivery;
+  </script>
+</body>
+</html>

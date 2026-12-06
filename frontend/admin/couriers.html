@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Couriers – CMS Admin</title>
+  <meta name="description" content="Admin: search, manage and track all courier shipments." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar"></nav>
+  <main>
+    <div class="container py-4">
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-box-seam fs-3 text-primary"></i>
+        <h2 class="fw-bold mb-0">Manage Couriers</h2>
+      </div>
+
+      <!-- Search -->
+      <div class="card border-0 shadow mb-4">
+        <div class="card-body">
+          <form id="searchForm" class="row g-2 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label">Tracking Number</label>
+              <input class="form-control" id="trackingNumberFilter" placeholder="CMS2026000001" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Receiver Name</label>
+              <input class="form-control" id="receiverNameFilter" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="statusFilter">
+                <option value="">All</option>
+                <option>BOOKED</option><option>APPROVED</option><option>PACKED</option>
+                <option>OUT_FOR_DELIVERY</option><option>ON_HOLD</option>
+                <option>AWAITING_ADMIN_CONFIRMATION</option>
+                <option>DELIVERED</option><option>FAILED</option><option>CANCELLED</option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+              <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-search"></i></button>
+              <button class="btn btn-outline-secondary" type="button" id="resetBtn">Reset</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card border-0 shadow">
+        <div class="card-body">
+          <div id="tableArea"></div>
+          <div id="paginationArea"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer id="footer" class="py-3"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script>
+    const user = requireAuth(['ADMIN']);
+    let currentPage = 0;
+    let isSearching = false;
+
+    if (user) loadAll(0);
+
+    function loadAll(p) {
+      currentPage = p;
+      isSearching = false;
+      renderTable(spinner());
+      adminService.getAllCouriers({ page: p, size: 8, sortBy: 'createdAt', direction: 'desc' })
+        .then(data => {
+          renderTable(buildTable(data.data.content));
+          renderPagination(p, data.data.totalPages, 'loadAll');
+        })
+        .catch(() => renderTable('<div class="alert alert-danger">Failed to load couriers.</div>'));
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      isSearching = true;
+      currentPage = 0;
+      renderTable(spinner());
+      try {
+        const params = {
+          trackingNumber: document.getElementById('trackingNumberFilter').value.trim() || undefined,
+          status: document.getElementById('statusFilter').value || undefined,
+          receiverName: document.getElementById('receiverNameFilter').value.trim() || undefined,
+          page: 0, size: 8,
+        };
+        const data = await adminService.searchCouriers(params);
+        renderTable(buildTable(data.data.content));
+        renderPagination(0, data.data.totalPages, 'doSearch');
+      } catch { toast.error('Search failed'); }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('trackingNumberFilter').value = '';
+      document.getElementById('statusFilter').value = '';
+      document.getElementById('receiverNameFilter').value = '';
+      loadAll(0);
+    });
+
+    function buildTable(couriers) {
+      if (!couriers.length) return '<p class="text-muted text-center py-3">No couriers found.</p>';
+      return `
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Tracking No.</th><th>Customer</th><th>Receiver</th><th>Agent</th><th>Status</th><th>Cost</th><th></th></tr></thead>
+            <tbody>
+              ${couriers.map(c => `
+                <tr>
+                  <td class="fw-semibold">${c.trackingNumber}</td>
+                  <td>${c.customerName}</td>
+                  <td>${c.receiverName}</td>
+                  <td>${c.agentName || '<span class="text-muted">Unassigned</span>'}</td>
+                  <td>${statusBadge(c.status)}</td>
+                  <td>₹${c.shippingCost}</td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="courier-detail.html?id=${c.id}" class="btn btn-sm btn-outline-primary">Manage</a>
+                      <button class="btn btn-sm btn-outline-danger" onclick="handleDelete(${c.id})" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderTable(html) { document.getElementById('tableArea').innerHTML = html; }
+    function renderPagination(page, total, fn) {
+      document.getElementById('paginationArea').innerHTML = !isSearching ? paginationBar(page, total, fn) : '';
+    }
+
+    window.loadAll = loadAll;
+    window.doSearch = (p) => { /* search pagination handled via search button */ };
+
+    async function handleDelete(id) {
+      if (!confirm('Delete this booking? This is meant for invalid or duplicate bookings and cannot be undone.')) return;
+      try {
+        await adminService.deleteCourier(id);
+        toast.success('Booking deleted successfully');
+        isSearching ? document.getElementById('searchForm').dispatchEvent(new Event('submit')) : loadAll(currentPage);
+      } catch (err) {
+        toast.error(err?.response?.data?.message || 'Unable to delete booking');
+      }
+    }
+    window.handleDelete = handleDelete;
+  </script>
+</body>
+</html>

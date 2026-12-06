@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – CMS</title>
+  <meta name="description" content="Create your Courier Management System account." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar"></nav>
+  <main>
+    <div class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow">
+            <div class="card-body p-4">
+              <div class="text-center mb-4">
+                <i class="bi bi-person-plus fs-1 text-primary"></i>
+                <h2 class="fw-bold mb-0">Create Your Account</h2>
+                <p class="text-muted">Join CMS to manage your deliveries</p>
+              </div>
+
+              <form id="registerForm" novalidate>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label">Register As</label>
+                    <select class="form-select" id="role">
+                      <option value="CUSTOMER">Customer</option>
+                      <option value="AGENT">Delivery Person</option>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" id="fullName" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" minlength="4" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Phone</label>
+                    <input type="tel" class="form-control" id="phone" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" minlength="6" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Pincode</label>
+                    <input type="text" class="form-control" id="pincode" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-control" id="address" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" id="cityLabel">City</label>
+                    <input type="text" class="form-control" id="city" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">State</label>
+                    <input type="text" class="form-control" id="state" />
+                  </div>
+
+                  <div class="col-12" id="vehicleRow" style="display:none">
+                    <label class="form-label">Vehicle Number (optional)</label>
+                    <input type="text" class="form-control" id="vehicleNumber" placeholder="e.g. KA-01-AB-1234" />
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label">Registration Message (optional)</label>
+                    <textarea class="form-control" id="registrationMessage" rows="2" placeholder="Anything you'd like us to know?"></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 mt-4 py-2" id="registerBtn">
+                  <span id="btnText"><i class="bi bi-person-check me-2"></i>Register</span>
+                  <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span>Creating account...</span>
+                </button>
+              </form>
+
+              <p class="text-center mt-3 mb-0 text-muted small">
+                Already have an account? <a href="login.html" class="fw-semibold text-decoration-none">Login here</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer id="footer" class="py-3"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    const _user = getUser();
+    if (_user) window.location.href = roleHome[_user.role] || '/index.html';
+
+    // Show/hide agent-specific fields
+    document.getElementById('role').addEventListener('change', function () {
+      const isAgent = this.value === 'AGENT';
+      document.getElementById('vehicleRow').style.display = isAgent ? '' : 'none';
+      document.getElementById('cityLabel').textContent = isAgent ? 'City / Service Area' : 'City';
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const role = document.getElementById('role').value;
+
+      const payload = {
+        role,
+        fullName: document.getElementById('fullName').value.trim(),
+        username: document.getElementById('username').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        password: document.getElementById('password').value,
+        pincode: document.getElementById('pincode').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        vehicleNumber: document.getElementById('vehicleNumber').value.trim(),
+        registrationMessage: document.getElementById('registrationMessage').value.trim(),
+      };
+
+      const btnText = document.getElementById('btnText');
+      const btnSpinner = document.getElementById('btnSpinner');
+      const btn = document.getElementById('registerBtn');
+      btnText.classList.add('d-none');
+      btnSpinner.classList.remove('d-none');
+      btn.disabled = true;
+
+      try {
+        const data = await authService.register(payload);
+        const result = data.data;
+        persistSession(result);
+        toast.success('Registration successful! Welcome ' + result.fullName);
+        setTimeout(() => { window.location.href = roleHome[result.role] || '/index.html'; }, 800);
+      } catch (err) {
+        const msg = getErrorMessage(err, 'Registration failed. Please check your details.');
+        if (msg) toast.error(msg);
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

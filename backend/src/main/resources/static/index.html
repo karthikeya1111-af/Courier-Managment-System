@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMS – Ship Anything, Anywhere</title>
+  <meta name="description" content="A modern courier management platform for customers, delivery agents and administrators. Book parcels, calculate shipping cost instantly, and track deliveries live." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar"></nav>
+  <main>
+    <!-- ── Hero ── -->
+    <section class="hero-section">
+      <div class="container py-3">
+        <div class="row align-items-center">
+          <div class="col-lg-7">
+            <h1 class="display-4 fw-bold mb-3" style="line-height:1.15">Ship Anything, Anywhere — On Time.</h1>
+            <p class="lead mb-4 opacity-90">
+              A modern courier management platform for customers, delivery agents and administrators.
+              Book parcels, calculate shipping cost instantly, and track deliveries live.
+            </p>
+            <div class="d-flex gap-3 flex-wrap">
+              <a href="register.html" class="btn btn-light btn-lg">Get Started</a>
+              <a href="track.html" class="btn btn-outline-light btn-lg">Track a Courier</a>
+            </div>
+          </div>
+          <div class="col-lg-5 text-center d-none d-lg-block">
+            <i class="bi bi-truck" style="font-size:12rem;opacity:0.8;filter:drop-shadow(0 8px 32px rgba(0,0,0,0.25))"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Features ── -->
+    <section class="py-5">
+      <div class="container py-4">
+        <h2 class="text-center fw-bold mb-2">Why Choose CMS?</h2>
+        <p class="text-center text-muted mb-5">Everything you need to manage courier deliveries at scale.</p>
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-box-seam"></i></div>
+              <h5 class="fw-bold mb-2">Book a Courier</h5>
+              <p class="text-muted mb-0">Schedule a pickup in minutes with instant cost estimates.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-geo-alt"></i></div>
+              <h5 class="fw-bold mb-2">Live Tracking</h5>
+              <p class="text-muted mb-0">Track your parcel in real time with a full status timeline.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+              <h5 class="fw-bold mb-2">Secure &amp; Reliable</h5>
+              <p class="text-muted mb-0">Role-based access, encrypted credentials, JWT-secured APIs.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <div class="feature-card h-100">
+              <div class="feature-icon"><i class="bi bi-graph-up"></i></div>
+              <h5 class="fw-bold mb-2">Smart Analytics</h5>
+              <p class="text-muted mb-0">Admins get live revenue, delivery and performance insights.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Stats ── -->
+    <section class="py-5" style="background:linear-gradient(135deg,#f8fafc,#eff6ff)">
+      <div class="container">
+        <div class="row text-center g-4">
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <div class="stat-value text-primary">₹50</div>
+              <div class="stat-label">Base shipping price</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <div class="stat-value text-primary">24-48h</div>
+              <div class="stat-label">Express delivery window</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <div class="stat-value text-primary">100%</div>
+              <div class="stat-label">Live tracking coverage</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="stat-card">
+              <div class="stat-value text-primary">24/7</div>
+              <div class="stat-label">Booking availability</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA ── -->
+    <section class="py-5">
+      <div class="container text-center">
+        <h2 class="fw-bold mb-3">Ready to ship?</h2>
+        <p class="text-muted mb-4">Join thousands of customers who trust CMS for their deliveries.</p>
+        <a href="register.html" class="btn btn-primary btn-lg me-2">Create Free Account</a>
+        <a href="login.html" class="btn btn-outline-primary btn-lg">Sign In</a>
+      </div>
+    </section>
+  </main>
+  <footer id="footer" class="py-3"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/components.js"></script>
+  <script>
+    // Redirect logged-in users to their dashboard
+    const _user = getUser();
+    if (_user) window.location.href = roleHome[_user.role] || '/login.html';
+  </script>
+</body>
+</html>

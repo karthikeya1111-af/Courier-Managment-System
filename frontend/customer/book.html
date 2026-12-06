@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Courier – CMS Customer</title>
+  <meta name="description" content="Book a new courier delivery with real-time cost estimation." />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="../css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="navbar"></nav>
+  <main>
+    <div class="container py-4">
+      <h2 class="fw-bold mb-4">Book a Courier</h2>
+
+      <form id="bookForm" novalidate>
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <!-- Sender Details -->
+            <div class="card border-0 shadow mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-box-arrow-up me-2 text-primary"></i>Sender / Pickup Details</h5>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Sender Name</label>
+                    <input class="form-control" id="senderName" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Sender Phone</label>
+                    <input class="form-control" id="senderPhone" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Pickup Address</label>
+                    <input class="form-control" id="pickupAddress" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">City</label>
+                    <input class="form-control calc-trigger" id="pickupCity" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Pincode</label>
+                    <input class="form-control calc-trigger" id="pickupPincode" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Receiver Details -->
+            <div class="card border-0 shadow mb-4">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-box-arrow-down me-2 text-primary"></i>Receiver / Delivery Details</h5>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Receiver Name</label>
+                    <input class="form-control" id="receiverName" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Receiver Phone</label>
+                    <input class="form-control" id="receiverPhone" required />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Delivery Address</label>
+                    <input class="form-control" id="deliveryAddress" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">City</label>
+                    <input class="form-control calc-trigger" id="deliveryCity" required />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Pincode</label>
+                    <input class="form-control calc-trigger" id="deliveryPincode" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parcel Details -->
+            <div class="card border-0 shadow">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3"><i class="bi bi-box me-2 text-primary"></i>Parcel Details</h5>
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <input class="form-control" id="parcelDescription" placeholder="e.g. Books, electronics, documents..." />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Parcel Photo <span class="text-danger">*</span> (required)</label>
+                    <input type="file" accept="image/*" class="form-control" id="parcelImageFile" required />
+                    <small class="text-muted">A photo of the package must be uploaded before booking.</small>
+                    <div id="imagePreviewContainer" class="mt-2 d-none">
+                      <img id="imagePreview" src="" alt="Parcel preview" class="rounded border" style="width:100px;height:100px;object-fit:cover" />
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Weight (kg)</label>
+                    <input type="number" step="0.1" min="0.1" class="form-control calc-trigger" id="weightKg" required />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Product Type</label>
+                    <select class="form-select" id="productType">
+                      <option value="DOCUMENTS">Documents</option>
+                      <option value="CLOTHING">Clothing</option>
+                      <option value="ELECTRONICS">Electronics</option>
+                      <option value="FOOD">Food</option>
+                      <option value="FRAGILE_GLASSWARE">Fragile / Glassware</option>
+                      <option value="OTHER">Other</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Expected Delivery Date</label>
+                    <input type="date" class="form-control" id="expectedDeliveryDate" required />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Delivery Type</label>
+                    <select class="form-select calc-trigger" id="deliveryType">
+                      <option value="STANDARD">Standard Delivery (+₹0)</option>
+                      <option value="EXPRESS">Express Delivery (+₹20)</option>
+                      <option value="SAME_DAY">Same Day Delivery (+₹40)</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Payment Method</label>
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" checked readonly id="codOption" />
+                      <label class="form-check-label fw-semibold" for="codOption">
+                        Cash on Delivery (COD)
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Sidebar -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow cost-sidebar">
+              <div class="card-body">
+                <h5 class="fw-bold mb-3">Shipping Cost Estimate</h5>
+                <ul class="list-unstyled small text-muted">
+                  <li class="d-flex justify-content-between mb-2">
+                    <span>Weight Charge</span>
+                    <span id="weightTierText">-</span>
+                  </li>
+                  <li class="d-flex justify-content-between mb-2">
+                    <span>Location Charge</span>
+                    <span id="locationChargeText">-</span>
+                  </li>
+                  <li class="d-flex justify-content-between mb-2">
+                    <span>Delivery Type</span>
+                    <span id="deliveryTypeText">Standard Delivery (+₹0)</span>
+                  </li>
+                </ul>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                  <span>Total</span>
+                  <span class="text-primary" id="totalCostDisplay">--</span>
+                </div>
+
+                <hr />
+                <ul class="list-unstyled small text-muted mb-0">
+                  <li class="d-flex justify-content-between mb-2">
+                    <span>Expected Delivery</span>
+                    <span class="fw-semibold text-dark" id="expectedDateText">-</span>
+                  </li>
+                  <li class="d-flex justify-content-between">
+                    <span>Payment</span>
+                    <span class="fw-semibold text-dark">Cash on Delivery</span>
+                  </li>
+                </ul>
+
+                <button type="submit" class="btn btn-primary w-100 mt-4 py-2" id="submitBtn">
+                  <span id="btnText">Confirm Booking</span>
+                  <span id="btnSpinner" class="d-none"><span class="spinner-border spinner-border-sm me-2"></span>Booking...</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+  <footer id="footer" class="py-3"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/components.js"></script>
+  <script>
+    const user = requireAuth(['CUSTOMER']);
+    let parcelImageBase64 = '';
+    let calcTimer = null;
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('expectedDeliveryDate').min = today;
+
+    // Image upload handler
+    document.getElementById('parcelImageFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('Image is too large. Please choose a photo under 2MB.');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        parcelImageBase64 = reader.result;
+        document.getElementById('imagePreview').src = parcelImageBase64;
+        document.getElementById('imagePreviewContainer').classList.remove('d-none');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Helper for weight tier text
+    function getWeightTierLabel(weightKg) {
+      if (!weightKg || weightKg <= 0) return '-';
+      if (weightKg <= 0.5) return '₹4 (up to 500g)';
+      if (weightKg <= 1) return '₹8 (500g - 1kg)';
+      if (weightKg <= 3) return '₹15 (1 - 3kg)';
+      if (weightKg <= 5) return '₹25 (3 - 5kg)';
+      return '₹40 (above 5kg)';
+    }
+
+    // Trigger cost calculation on input changes
+    document.querySelectorAll('.calc-trigger').forEach(el => {
+      el.addEventListener('input', triggerCostCalculation);
+      el.addEventListener('change', triggerCostCalculation);
+    });
+
+    document.getElementById('expectedDeliveryDate').addEventListener('change', (e) => {
+      document.getElementById('expectedDateText').textContent = e.target.value || '-';
+    });
+
+    document.getElementById('deliveryType').addEventListener('change', (e) => {
+      const selectedOption = e.target.options[e.target.selectedIndex];
+      document.getElementById('deliveryTypeText').textContent = selectedOption.text;
+      triggerCostCalculation();
+    });
+
+    function triggerCostCalculation() {
+      const weight = parseFloat(document.getElementById('weightKg').value);
+      const pickupCity = document.getElementById('pickupCity').value.trim();
+      const pickupPincode = document.getElementById('pickupPincode').value.trim();
+      const deliveryCity = document.getElementById('deliveryCity').value.trim();
+      const deliveryPincode = document.getElementById('deliveryPincode').value.trim();
+      const deliveryType = document.getElementById('deliveryType').value;
+
+      document.getElementById('weightTierText').textContent = getWeightTierLabel(weight);
+      document.getElementById('locationChargeText').textContent = (pickupCity && deliveryCity) ? 'Based on locations' : '-';
+
+      const ready = weight > 0 && pickupCity && pickupPincode && deliveryCity && deliveryPincode;
+      if (!ready) {
+        document.getElementById('totalCostDisplay').textContent = '--';
+        return;
+      }
+
+      clearTimeout(calcTimer);
+      calcTimer = setTimeout(async () => {
+        try {
+          const res = await shippingService.calculateCost({
+            weightKg: weight,
+            pickupCity, pickupPincode,
+            deliveryCity, deliveryPincode,
+            deliveryType
+          });
+          document.getElementById('totalCostDisplay').textContent = `₹${res.data}`;
+        } catch {
+          document.getElementById('totalCostDisplay').textContent = '--';
+        }
+      }, 300);
+    }
+
+    // Submit handler
+    document.getElementById('bookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const weight = parseFloat(document.getElementById('weightKg').value);
+      const expectedDeliveryDate = document.getElementById('expectedDeliveryDate').value;
+
+      if (!weight || weight <= 0) { toast.error('Please enter a valid parcel weight greater than 0'); return; }
+      if (!expectedDeliveryDate) { toast.error('Please select an expected delivery date'); return; }
+      if (!parcelImageBase64) { toast.error('Please upload a photo of the package before booking'); return; }
+
+      const payload = {
+        senderName: document.getElementById('senderName').value.trim(),
+        senderPhone: document.getElementById('senderPhone').value.trim(),
+        pickupAddress: document.getElementById('pickupAddress').value.trim(),
+        pickupCity: document.getElementById('pickupCity').value.trim(),
+        pickupPincode: document.getElementById('pickupPincode').value.trim(),
+        receiverName: document.getElementById('receiverName').value.trim(),
+        receiverPhone: document.getElementById('receiverPhone').value.trim(),
+        deliveryAddress: document.getElementById('deliveryAddress').value.trim(),
+        deliveryCity: document.getElementById('deliveryCity').value.trim(),
+        deliveryPincode: document.getElementById('deliveryPincode').value.trim(),
+        parcelDescription: document.getElementById('parcelDescription').value.trim(),
+        parcelImage: parcelImageBase64,
+        weightKg: weight,
+        productType: document.getElementById('productType').value,
+        deliveryType: document.getElementById('deliveryType').value,
+        expectedDeliveryDate
+      };
+
+      const btnText = document.getElementById('btnText');
+      const btnSpinner = document.getElementById('btnSpinner');
+      const btn = document.getElementById('submitBtn');
+      btnText.classList.add('d-none');
+      btnSpinner.classList.remove('d-none');
+      btn.disabled = true;
+
+      try {
+        const data = await customerService.bookCourier(payload);
+        const booked = data.data;
+        toast.success(`Courier booked! Tracking No: ${booked.trackingNumber}`);
+        setTimeout(() => { window.location.href = `courier-detail.html?id=${booked.id}`; }, 1000);
+      } catch (err) {
+        const msg = getErrorMessage(err, 'Booking failed. Please check the form.');
+        if (msg) toast.error(msg);
+        btnText.classList.remove('d-none');
+        btnSpinner.classList.add('d-none');
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
